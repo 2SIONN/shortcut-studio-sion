@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shortcut Studio</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a2e;
+    --surface2: #16213e;
+    --accent: #e94560;
+    --accent2: #0f3460;
+    --text: #eee;
+    --text-dim: #888;
+    --radius: 12px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    padding: 20px 30px;
+    border-bottom: 1px solid #222;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #e94560, #0f3460);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  header span {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* ── Main Layout ── */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* ── Step Cards ── */
+  .step {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #2a2a4a;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .step-num {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px;
+    flex-shrink: 0;
+  }
+  .step-title { font-size: 17px; font-weight: 600; }
+
+  /* ── URL Input ── */
+  .url-row {
+    display: flex;
+    gap: 10px;
+  }
+  .url-row input {
+    flex: 1;
+    padding: 12px 16px;
+    background: var(--bg);
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .url-row input:focus { border-color: var(--accent); }
+
+  button {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+  }
+  .btn-primary:hover { background: #d13550; }
+  .btn-primary:disabled {
+    background: #444;
+    cursor: not-allowed;
+  }
+  .btn-secondary {
+    background: var(--accent2);
+    color: white;
+  }
+  .btn-secondary:hover { background: #1a4a7a; }
+
+  /* ── Video Preview ── */
+  .preview-area {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .video-wrap {
+    flex: 1;
+    max-width: 500px;
+  }
+  video {
+    width: 100%;
+    border-radius: 8px;
+    background: #000;
+  }
+  .controls-panel {
+    flex: 1;
+    min-width: 300px;
+  }
+
+  /* ── Range Slider ── */
+  .range-container {
+    margin: 16px 0;
+    position: relative;
+  }
+  .range-track {
+    width: 100%;
+    height: 8px;
+    background: #333;
+    border-radius: 4px;
+    position: relative;
+    cursor: pointer;
+  }
+  .range-fill {
+    position: absolute;
+    height: 100%;
+    background: var(--accent);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .range-handle {
+    width: 18px; height: 18px;
+    background: white;
+    border-radius: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    cursor: grab;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    z-index: 2;
+  }
+  .range-handle:active { cursor: grabbing; }
+  .range-handle.end { background: var(--accent); }
+
+  .time-inputs {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .time-inputs label {
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .time-input {
+    width: 90px;
+    padding: 8px 10px;
+    background: var(--bg);
+    border: 1px solid #333;
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: monospace;
+    text-align: center;
+  }
+  .time-input:focus { border-color: var(--accent); outline: none; }
+  .duration-badge {
+    padding: 4px 10px;
+    background: var(--accent2);
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* ── Style Grid ── */
+  .style-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .style-card {
+    padding: 14px;
+    background: var(--bg);
+    border: 2px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .style-card:hover { border-color: #555; }
+  .style-card.active { border-color: var(--accent); background: #1a1a30; }
+  .style-card .style-preview {
+    font-size: 18px;
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .style-card .style-name {
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+
+  /* ── Title Input ── */
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--accent);
+  }
+  .form-group select option {
+    background: var(--bg);
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+  }
+  .form-row .form-group { flex: 1; }
+
+  /* ── Checkbox ── */
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+    cursor: pointer;
+  }
+  .checkbox-row input[type="checkbox"] {
+    width: 18px; height: 18px;
+    accent-color: var(--accent);
+  }
+
+  /* ── Progress ── */
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: #333;
+    border-radius: 3px;
+    overflow: hidden;
+    margin: 16px 0;
+    display: none;
+  }
+  .progress-bar.active { display: block; }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #ff6b8a);
+    border-radius: 3px;
+    transition: width 0.3s;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+  }
+
+  /* ── Result ── */
+  .result-area {
+    text-align: center;
+    padding: 20px;
+    display: none;
+  }
+  .result-area.active { display: block; }
+  .result-area video {
+    max-width: 360px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(233,69,96,0.3);
+    margin: 16px auto;
+    display: block;
+  }
+  .result-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  /* ── Status Messages ── */
+  .status {
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    margin: 10px 0;
+    display: none;
+  }
+  .status.active { display: block; }
+  .status.info { background: #1a2a4a; color: #6ba3ff; }
+  .status.success { background: #1a3a2a; color: #6bff8a; }
+  .status.error { background: #3a1a1a; color: #ff6b6b; }
+
+  /* ── API Key Modal ── */
+  .modal-overlay {
+    position: fixed; top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.7);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+  }
+  .modal-overlay.hidden { display: none !important; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid #2a2a4a;
+    border-radius: var(--radius);
+    padding: 28px;
+    max-width: 460px;
+    width: 90%;
+  }
+  .modal h3 { margin-bottom: 12px; font-size: 17px; }
+  .modal p { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; line-height: 1.5; }
+  .modal input {
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid #333;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 14px;
+    font-family: monospace;
+    margin-bottom: 14px;
+  }
+  .modal-buttons { display: flex; gap: 10px; justify-content: flex-end; }
+
+  /* ── Highlight Cards ── */
+  .highlight-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .highlight-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 1px solid #333;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .highlight-card:hover { border-color: var(--accent); background: #1a1a2a; }
+  .highlight-card.selected { border-color: var(--accent); background: #1a1a30; }
+  .highlight-card .hl-num {
+    width: 28px; height: 28px;
+    background: var(--accent2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .highlight-card .hl-info { flex: 1; }
+  .highlight-card .hl-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .highlight-card .hl-meta { font-size: 12px; color: var(--text-dim); }
+  .highlight-card .hl-reason { font-size: 11px; color: #888; margin-top: 3px; }
+  .highlight-card .hl-time {
+    font-family: monospace;
+    font-size: 13px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .cost-info {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 10px;
+    text-align: right;
+  }
+
+  /* ── Settings Button ── */
+  .settings-btn {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: var(--text-dim);
+    font-size: 12px;
+    cursor: pointer;
+    margin-left: auto;
+  }
+  .settings-btn:hover { border-color: #666; color: var(--text); }
+
+  /* ── Hidden ── */
+  .hidden { display: none !important; }
+
+  /* ── Responsive ── */
+  @media (max-width: 768px) {
+    .preview-area { flex-direction: column; }
+    .video-wrap { max-width: 100%; }
+    .style-grid { grid-template-columns: 1fr; }
+    .form-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Shortcut Studio</h1>
+  <span>로컬 유튜브 쇼츠 생성기</span>
+  <button class="settings-btn" onclick="openApiKeyModal()">API 키 설정</button>
+</header>
+
+<!-- API Key Modal -->
+<div class="modal-overlay hidden" id="apiKeyModal">
+  <div class="modal">
+    <h3>Anthropic API 키 설정</h3>
+    <p>AI 하이라이트 자동 추출에 Claude Sonnet을 사용합니다.<br>
+    API 키는 로컬 .env 파일에만 저장되며 외부로 전송되지 않습니다.<br>
+    <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color:var(--accent);">API 키 발급받기</a></p>
+    <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+    <div class="modal-buttons">
+      <button class="btn-secondary" onclick="closeApiKeyModal()">취소</button>
+      <button class="btn-primary" onclick="saveApiKey()">저장</button>
+    </div>
+    <div class="status" id="apiKeyStatus"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Step 1: URL 입력 -->
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div class="step-title">YouTube URL 입력</div>
+    </div>
+    <div class="url-row">
+      <input type="text" id="urlInput" placeholder="https://www.youtube.com/watch?v=..." />
+      <button class="btn-primary" id="downloadBtn" onclick="downloadVideo()">다운로드</button>
+    </div>
+    <div class="status" id="downloadStatus"></div>
+    <div class="progress-bar" id="downloadProgress">
+      <div class="progress-fill" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- Step 2: 구간 선택 -->
+  <div class="step hidden" id="step2">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div class="step-title">쇼츠 구간 선택</div>
+    </div>
+
+    <div class="preview-area">
+      <div class="video-wrap">
+        <video id="videoPlayer" controls preload="metadata"></video>
+      </div>
+
+      <div class="controls-panel">
+        <!-- 슬라이더 -->
+        <div class="range-container" id="rangeContainer">
+          <div class="range-track" id="rangeTrack">
+            <div class="range-fill" id="rangeFill"></div>
+            <div class="range-handle start" id="handleStart"></div>
+            <div class="range-handle end" id="handleEnd"></div>
+          </div>
+        </div>
+
+        <!-- 시간 직접 입력 -->
+        <div class="time-inputs">
+          <div>
+            <label>시작</label>
+            <input type="text" class="time-input" id="startTimeInput" placeholder="0:00" />
+          </div>
+          <div>
+            <label>끝</label>
+            <input type="text" class="time-input" id="endTimeInput" placeholder="1:00" />
+          </div>
+          <div class="duration-badge" id="durationBadge">0초</div>
+          <button class="btn-secondary" onclick="previewSegment()" style="font-size:13px;">미리보기</button>
+        </div>
+
+        <div style="color:var(--text-dim); font-size:12px; margin-top:10px;">
+          * 쇼츠는 60초 이내를 권장합니다
+        </div>
+      </div>
+    </div>
+
+    <!-- AI 하이라이트 추출 -->
+    <div style="margin-top:20px; padding-top:18px; border-top:1px solid #2a2a4a;">
+      <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+        <span style="font-size:15px; font-weight:600;">AI 하이라이트 자동 추출</span>
+        <span style="font-size:11px; color:var(--text-dim); background:var(--accent2); padding:2px 8px; border-radius:10px;">Whisper + Claude Sonnet</span>
+      </div>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:12px;">
+        전체 영상을 분석해서 쇼츠로 만들기 좋은 구간을 자동으로 찾아줍니다.
+      </p>
+      <button class="btn-primary" id="analyzeBtn" onclick="analyzeHighlights()" style="background:var(--accent2);">
+        하이라이트 자동 추출
+      </button>
+      <div class="status" id="analyzeStatus"></div>
+      <div class="progress-bar" id="analyzeProgress">
+        <div class="progress-fill" style="width:100%"></div>
+      </div>
+
+      <!-- 하이라이트 결과 목록 -->
+      <div class="highlight-list hidden" id="highlightList"></div>
+      <div class="cost-info hidden" id="costInfo"></div>
+
+      <!-- 일괄 생성 버튼 -->
+      <div class="hidden" id="batchSection" style="margin-top:16px; padding-top:16px; border-top:1px solid #2a2a4a;">
+        <button class="btn-primary" id="batchBtn" onclick="batchGenerate()" style="padding:14px 32px; font-size:15px; width:100%;">
+          전체 쇼츠 일괄 생성
+        </button>
+        <div class="status" id="batchStatus"></div>
+        <div class="progress-bar" id="batchProgress">
+          <div class="progress-fill" id="batchProgressFill" style="width:0%"></div>
+        </div>
+
+        <!-- 일괄 생성 결과 목록 -->
+        <div class="highlight-list hidden" id="batchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 3: 자막 & 타이틀 -->
+  <div class="step hidden" id="step3">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div class="step-title">자막 & 타이틀 설정</div>
+    </div>
+
+    <!-- 자동 자막 -->
+    <label class="checkbox-row">
+      <input type="checkbox" id="autoSubtitle" checked />
+      <span>자동 자막 생성 (Whisper STT)</span>
+    </label>
+    <div class="status" id="whisperWarning" style="background:#3a2a1a; color:#ffb86b;">
+      ⚠️ Whisper 미설치 - 자막 없이 쇼츠 생성 가능합니다. 자막을 원하면 터미널에서: <code>source venv/bin/activate && pip install openai-whisper</code>
+    </div>
+
+    <!-- 자막 스타일 선택 -->
+    <div id="styleSection">
+      <label style="font-size:13px; color:var(--text-dim); margin-bottom:8px; display:block;">자막 스타일</label>
+      <div class="style-grid" id="styleGrid">
+        <div class="style-card active" data-style="default" onclick="selectStyle('default')">
+          <div class="style-preview" style="color:white; text-shadow: 2px 2px 0 #000, -1px -1px 0 #000;">자막 미리보기</div>
+          <div class="style-name">기본 (흰색 + 외곽선)</div>
+        </div>
+        <div class="style-card" data-style="mrbeast" onclick="selectStyle('mrbeast')">
+          <div class="style-preview" style="color:#FFD700; text-shadow: 3px 3px 0 #000; font-family:Impact; font-size:22px;">자막 미리보기</div>
+          <div class="style-name">MrBeast (큰 글씨)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 타이틀 -->
+    <div style="margin-top:20px;">
+      <div class="form-group">
+        <label>타이틀</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="titleInput" placeholder="쇼츠 상단에 표시될 제목 (최대 20자)" maxlength="20" style="flex:1;" />
+          <button class="btn-secondary" id="autoTitleBtn" onclick="autoGenerateTitle()" style="white-space:nowrap; font-size:13px;">AI 자동 생성</button>
+        </div>
+        <div class="hidden" id="titleSuggestions" style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;"></div>
+      </div>
+      <div class="form-group">
+        <label>서브타이틀 (선택사항)</label>
+        <input type="text" id="subtitleInput" placeholder="타이틀 아래 작은 글씨" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>타이틀 위치</label>
+          <select id="titlePosition">
+            <option value="top">상단</option>
+            <option value="center">중앙</option>
+            <option value="bottom">하단</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>타이틀 크기</label>
+          <select id="titleFontsize">
+            <option value="28">작게 (28)</option>
+            <option value="36" selected>보통 (36)</option>
+            <option value="48">크게 (48)</option>
+            <option value="60">매우 크게 (60)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:16px; text-align:center;">
+      <button class="btn-primary" id="generateBtn" onclick="generateShort()" style="padding:14px 40px; font-size:16px;">
+        쇼츠 생성하기
+      </button>
+    </div>
+
+    <div class="status" id="generateStatus"></div>
+    <div class="progress-bar" id="generateProgress">
+      <div class="progress-fill" style="width:100%"></div>
+    </div>
+  </div>
+
+  <!-- Step 4: 결과 -->
+  <div class="step hidden" id="step4">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div class="step-title">완성!</div>
+    </div>
+    <div class="result-area active">
+      <video id="resultVideo" controls></video>
+      <div class="result-buttons">
+        <a id="downloadLink" class="btn-primary" style="text-decoration:none; display:inline-block;">다운로드</a>
+        <button class="btn-secondary" onclick="resetAll()">새로 만들기</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──
+let videoId = null;
+let videoDuration = 0;
+let startTime = 0;
+let endTime = 60;
+let selectedStyle = "default";
+let isDragging = null; // 'start' | 'end' | null
+let previewCheckInterval = null;
+let currentHighlights = []; // 하이라이트 분석 결과 저장
+
+let apiKeySet = false;
+
+// ── Check system status on load ──
+window.addEventListener('load', async () => {
+  try {
+    const res = await fetch('/api/status');
+    const data = await res.json();
+    apiKeySet = data.api_key_set;
+    if (!data.whisper_available) {
+      document.getElementById('autoSubtitle').checked = false;
+      document.getElementById('autoSubtitle').disabled = true;
+      document.getElementById('whisperWarning').classList.add('active');
+    }
+    if (!data.highlight_available) {
+      document.getElementById('analyzeBtn').style.opacity = '0.6';
+    }
+  } catch(e) {}
+});
+
+// ── API Key Modal ──
+function openApiKeyModal() {
+  document.getElementById('apiKeyModal').classList.remove('hidden');
+}
+function closeApiKeyModal() {
+  document.getElementById('apiKeyModal').classList.add('hidden');
+}
+async function saveApiKey() {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  if (!key) return;
+  try {
+    const res = await fetch('/api/set-api-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ api_key: key })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+    apiKeySet = true;
+    document.getElementById('analyzeBtn').style.opacity = '1';
+    showStatus('apiKeyStatus', 'success', 'API 키가 저장되었습니다!');
+    setTimeout(closeApiKeyModal, 1000);
+  } catch(err) {
+    showStatus('apiKeyStatus', 'error', err.message);
+  }
+}
+
+// ── AI Highlight Analysis ──
+async function analyzeHighlights() {
+  if (!videoId) return;
+  if (!apiKeySet) {
+    openApiKeyModal();
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '분석 중...';
+  showStatus('analyzeStatus', 'info', '전체 영상 음성 인식 + AI 분석 중... (1~3분 소요)');
+  document.getElementById('analyzeProgress').classList.add('active');
+  document.getElementById('highlightList').classList.add('hidden');
+
+  try {
+    const res = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ video_id: videoId, max_highlights: 10 })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+
+    // 결과 표시
+    const listEl = document.getElementById('highlightList');
+    listEl.innerHTML = '';
+
+    data.highlights.forEach((h, i) => {
+      const card = document.createElement('div');
+      card.className = 'highlight-card';
+      card.onclick = () => selectHighlight(h, i);
+      card.innerHTML = `
+        <div class="hl-num">${i + 1}</div>
+        <div class="hl-info">
+          <div class="hl-title">${h.title}</div>
+          <div class="hl-meta">${h.duration.toFixed(0)}초</div>
+          <div class="hl-reason">${h.reason}</div>
+        </div>
+        <div class="hl-time">${formatTime(h.start)} ~ ${formatTime(h.end)}</div>
+      `;
+      listEl.appendChild(card);
+    });
+
+    listEl.classList.remove('hidden');
+
+    // 하이라이트 데이터 저장
+    currentHighlights = data.highlights;
+
+    // 일괄 생성 버튼 표시
+    document.getElementById('batchSection').classList.remove('hidden');
+    document.getElementById('batchBtn').textContent = `전체 ${data.highlights.length}개 쇼츠 일괄 생성`;
+
+    // 비용 표시
+    const costEl = document.getElementById('costInfo');
+    costEl.textContent = `이번 분석 비용: ~${data.cost.estimated_krw}원 (${data.cost.input_tokens + data.cost.output_tokens} tokens)`;
+    costEl.classList.remove('hidden');
+
+    showStatus('analyzeStatus', 'success', `${data.highlights.length}개 하이라이트 구간을 찾았습니다! 클릭하면 개별 설정, 또는 전체 일괄 생성할 수 있습니다.`);
+
+  } catch(err) {
+    showStatus('analyzeStatus', 'error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '하이라이트 자동 추출';
+    document.getElementById('analyzeProgress').classList.remove('active');
+  }
+}
+
+// ── Auto Generate Title ──
+async function autoGenerateTitle() {
+  if (!videoId) return;
+  if (!apiKeySet) { openApiKeyModal(); return; }
+
+  const btn = document.getElementById('autoTitleBtn');
+  btn.disabled = true;
+  btn.textContent = '생성 중...';
+
+  try {
+    const res = await fetch('/api/auto-title', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ video_id: videoId, start: startTime, end: endTime })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail);
+
+    // 제목 후보 표시
+    const sugEl = document.getElementById('titleSuggestions');
+    sugEl.innerHTML = '';
+    sugEl.classList.remove('hidden');
+    sugEl.style.display = 'flex';
+
+    data.titles.forEach(t => {
+      const chip = document.createElement('span');
+      chip.textContent = t;
+      chip.style.cssText = 'padding:6px 12px; background:var(--accent2); border-radius:20px; font-size:13px; cursor:pointer; transition:all 0.2s;';
+      chip.onmouseover = () => chip.style.background = 'var(--accent)';
+      chip.onmouseout = () => chip.style.background = 'var(--accent2)';
+      chip.onclick = () => {
+        document.getElementById('titleInput').value = t;
+        sugEl.querySelectorAll('span').forEach(s => s.style.background = 'var(--accent2)');
+        chip.style.background = 'var(--accent)';
+      };
+      sugEl.appendChild(chip);
+    });
+
+    // 첫 번째를 기본 선택
+    document.getElementById('titleInput').value = data.titles[0];
+
+  } catch(err) {
+    showStatus('generateStatus', 'error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'AI 자동 생성';
+  }
+}
+
+function selectHighlight(h, index) {
+  // 구간 설정
+  startTime = h.start;
+  endTime = h.end;
+  syncFromSlider();
+
+  // 타이틀 자동 입력
+  document.getElementById('titleInput').value = h.title;
+
+  // 카드 선택 표시
+  document.querySelectorAll('.highlight-card').forEach((card, i) => {
+    card.classList.toggle('selected', i === index);
+  });
+
+  // 프리뷰 재생
+  previewSegment();
+}
+
+// ── Download ──
+async function downloadVideo() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+
+  const btn = document.getElementById('downloadBtn');
+  btn.disabled = true;
+  btn.textContent = '다운로드 중...';
+  showStatus('downloadStatus', 'info', '영상을 다운로드하고 있습니다. 잠시 기다려주세요...');
+  document.getElementById('downloadProgress').classList.add('active');
+
+  try {
+    const res = await fetch('/api/download', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url })
+    });
+    const data = await res.json();
+
+    if (!res.ok) throw new Error(data.detail || '다운로드 실패');
+
+    videoId = data.video_id;
+    videoDuration = data.duration;
+    endTime = Math.min(60, videoDuration);
+
+    // 영상 프리뷰 설정
+    const player = document.getElementById('videoPlayer');
+    player.src = `/api/video/${videoId}`;
+
+    // 시간 입력 초기화
+    document.getElementById('startTimeInput').value = formatTime(0);
+    document.getElementById('endTimeInput').value = formatTime(endTime);
+    updateDurationBadge();
+
+    showStatus('downloadStatus', 'success', `다운로드 완료! (${formatTime(videoDuration)})`);
+    document.getElementById('step2').classList.remove('hidden');
+    document.getElementById('step3').classList.remove('hidden');
+
+    // 슬라이더 초기화
+    updateSlider();
+
+  } catch (err) {
+    showStatus('downloadStatus', 'error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '다운로드';
+    document.getElementById('downloadProgress').classList.remove('active');
+  }
+}
+
+// ── Slider ──
+function updateSlider() {
+  const fill = document.getElementById('rangeFill');
+  const hStart = document.getElementById('handleStart');
+  const hEnd = document.getElementById('handleEnd');
+
+  const startPct = (startTime / videoDuration) * 100;
+  const endPct = (endTime / videoDuration) * 100;
+
+  fill.style.left = startPct + '%';
+  fill.style.width = (endPct - startPct) + '%';
+  hStart.style.left = startPct + '%';
+  hEnd.style.left = endPct + '%';
+}
+
+// Slider drag
+document.addEventListener('DOMContentLoaded', () => {
+  const track = document.getElementById('rangeTrack');
+
+  function getTimeFromX(e) {
+    const rect = track.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    return pct * videoDuration;
+  }
+
+  document.getElementById('handleStart').addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isDragging = 'start';
+  });
+  document.getElementById('handleEnd').addEventListener('mousedown', (e) => {
+    e.preventDefault();
+    isDragging = 'end';
+  });
+
+  track.addEventListener('click', (e) => {
+    if (isDragging) return;
+    const t = getTimeFromX(e);
+    // 클릭한 위치에 가까운 핸들 이동
+    if (Math.abs(t - startTime) < Math.abs(t - endTime)) {
+      startTime = Math.max(0, Math.min(t, endTime - 1));
+    } else {
+      endTime = Math.min(videoDuration, Math.max(t, startTime + 1));
+    }
+    syncFromSlider();
+  });
+
+  document.addEventListener('mousemove', (e) => {
+    if (!isDragging) return;
+    const t = getTimeFromX(e);
+    if (isDragging === 'start') {
+      startTime = Math.max(0, Math.min(t, endTime - 1));
+    } else {
+      endTime = Math.min(videoDuration, Math.max(t, startTime + 1));
+    }
+    syncFromSlider();
+  });
+
+  document.addEventListener('mouseup', () => { isDragging = null; });
+
+  // 시간 입력 동기화
+  document.getElementById('startTimeInput').addEventListener('change', syncFromInputs);
+  document.getElementById('endTimeInput').addEventListener('change', syncFromInputs);
+
+  // 자동자막 체크박스
+  document.getElementById('autoSubtitle').addEventListener('change', (e) => {
+    document.getElementById('styleSection').style.opacity = e.target.checked ? 1 : 0.4;
+    document.getElementById('styleSection').style.pointerEvents = e.target.checked ? 'auto' : 'none';
+  });
+});
+
+function syncFromSlider() {
+  document.getElementById('startTimeInput').value = formatTime(startTime);
+  document.getElementById('endTimeInput').value = formatTime(endTime);
+  updateSlider();
+  updateDurationBadge();
+}
+
+function syncFromInputs() {
+  const s = parseTime(document.getElementById('startTimeInput').value);
+  const e = parseTime(document.getElementById('endTimeInput').value);
+  if (!isNaN(s)) startTime = Math.max(0, Math.min(s, videoDuration));
+  if (!isNaN(e)) endTime = Math.max(0, Math.min(e, videoDuration));
+  if (startTime >= endTime) endTime = Math.min(startTime + 1, videoDuration);
+  updateSlider();
+  updateDurationBadge();
+}
+
+function updateDurationBadge() {
+  const dur = endTime - startTime;
+  const badge = document.getElementById('durationBadge');
+  badge.textContent = `${dur.toFixed(1)}초`;
+  badge.style.color = dur > 60 ? '#ff6b6b' : '#6bff8a';
+}
+
+// ── Preview Segment ──
+function previewSegment() {
+  const player = document.getElementById('videoPlayer');
+  const btn = document.querySelector('[onclick="previewSegment()"]');
+
+  // 이미 미리보기 중이면 정지
+  if (previewCheckInterval) {
+    clearInterval(previewCheckInterval);
+    previewCheckInterval = null;
+    player.pause();
+    if (btn) { btn.textContent = '미리보기'; btn.classList.remove('btn-primary'); btn.classList.add('btn-secondary'); }
+    return;
+  }
+
+  // 입력란 값을 최신으로 동기화
+  syncFromInputs();
+
+  // 시작 지점으로 이동, seek 완료 후 재생
+  if (btn) { btn.textContent = '이동 중...'; btn.classList.remove('btn-secondary'); btn.classList.add('btn-primary'); }
+  player.currentTime = startTime;
+
+  player.addEventListener('seeked', function onSeeked() {
+    player.removeEventListener('seeked', onSeeked);
+    player.play();
+    if (btn) { btn.textContent = '정지'; }
+
+    // 끝 시간에 정지
+    previewCheckInterval = setInterval(() => {
+      if (player.currentTime >= endTime || player.paused) {
+        player.pause();
+        clearInterval(previewCheckInterval);
+        previewCheckInterval = null;
+        if (btn) { btn.textContent = '미리보기'; btn.classList.remove('btn-primary'); btn.classList.add('btn-secondary'); }
+      }
+    }, 100);
+  });
+}
+
+// ── Style Selection ──
+function selectStyle(style) {
+  selectedStyle = style;
+  document.querySelectorAll('.style-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.style === style);
+  });
+}
+
+// ── Generate Short ──
+async function generateShort() {
+  if (!videoId) return;
+
+  const btn = document.getElementById('generateBtn');
+  btn.disabled = true;
+  btn.textContent = '생성 중...';
+  showStatus('generateStatus', 'info', 'Whisper 자막 생성 + FFmpeg 영상 편집 중... (30초~2분 소요)');
+  document.getElementById('generateProgress').classList.add('active');
+
+  try {
+    const res = await fetch('/api/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        video_id: videoId,
+        start: startTime,
+        end: endTime,
+        title: document.getElementById('titleInput').value || null,
+        subtitle: document.getElementById('subtitleInput').value || null,
+        subtitle_style: selectedStyle,
+        enable_auto_subtitle: document.getElementById('autoSubtitle').checked,
+        title_position: document.getElementById('titlePosition').value,
+        title_fontsize: parseInt(document.getElementById('titleFontsize').value),
+        title_color: 'white'
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || '생성 실패');
+
+    // 결과 표시
+    showStatus('generateStatus', 'success', '쇼츠 생성 완료!');
+    document.getElementById('step4').classList.remove('hidden');
+
+    const resultVideo = document.getElementById('resultVideo');
+    resultVideo.src = `/api/output/${data.output_id}`;
+
+    const downloadLink = document.getElementById('downloadLink');
+    downloadLink.href = `/api/output/${data.output_id}`;
+    downloadLink.download = `short_${data.output_id}.mp4`;
+
+    // 스크롤 이동
+    document.getElementById('step4').scrollIntoView({ behavior: 'smooth' });
+
+  } catch (err) {
+    showStatus('generateStatus', 'error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '쇼츠 생성하기';
+    document.getElementById('generateProgress').classList.remove('active');
+  }
+}
+
+// ── Batch Generate ──
+async function batchGenerate() {
+  if (!videoId || currentHighlights.length === 0) return;
+
+  const btn = document.getElementById('batchBtn');
+  btn.disabled = true;
+  const total = currentHighlights.length;
+  let completed = 0;
+  let successCount = 0;
+  btn.textContent = `생성 중... (0/${total})`;
+  showStatus('batchStatus', 'info', `${total}개 쇼츠 생성 시작... Whisper 자막 + FFmpeg 영상 편집 (구간당 1~2분 소요)`);
+  document.getElementById('batchProgress').classList.add('active');
+  document.getElementById('batchProgressFill').style.width = '0%';
+
+  const resultsEl = document.getElementById('batchResults');
+  resultsEl.innerHTML = '';
+  resultsEl.classList.remove('hidden');
+
+  const titleFontsize = parseInt(document.getElementById('titleFontsize').value);
+
+  for (let i = 0; i < total; i++) {
+    const highlight = currentHighlights[i];
+    // 대기 카드 표시
+    const card = document.createElement('div');
+    card.className = 'highlight-card';
+    card.id = `batch-card-${i}`;
+    card.innerHTML = `
+      <div class="hl-num" style="background:#666;">${i + 1}</div>
+      <div class="hl-info">
+        <div class="hl-title">${highlight.title || ''}</div>
+        <div class="hl-meta">${formatTime(highlight.start)} ~ ${formatTime(highlight.end)}</div>
+      </div>
+      <div style="color:#aaa; font-size:12px;">⏳ 생성 중...</div>
+    `;
+    resultsEl.appendChild(card);
+  }
+
+  for (let i = 0; i < total; i++) {
+    const highlight = currentHighlights[i];
+    const card = document.getElementById(`batch-card-${i}`);
+
+    try {
+      const res = await fetch('/api/batch-generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          video_id: videoId,
+          highlights: [highlight],
+          subtitle_style: selectedStyle,
+          title_fontsize: titleFontsize
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || '생성 실패');
+
+      const r = data.results[0];
+      if (r.success) {
+        successCount++;
+        card.innerHTML = `
+          <div class="hl-num" style="background:var(--accent);">${i + 1}</div>
+          <div class="hl-info">
+            <div class="hl-title">${r.title}</div>
+            <div class="hl-meta">${formatTime(r.start)} ~ ${formatTime(r.end)}</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <a href="/api/output/${r.output_id}" download="short_${r.output_id}.mp4"
+               class="btn-primary" style="font-size:12px; padding:6px 12px; text-decoration:none;">다운로드</a>
+            <button class="btn-secondary" style="font-size:12px; padding:6px 12px;"
+               onclick="previewBatchResult('${r.output_id}')">미리보기</button>
+          </div>
+        `;
+      } else {
+        throw new Error(r.error || '생성 실패');
+      }
+    } catch (err) {
+      card.style.borderColor = '#ff4444';
+      card.innerHTML = `
+        <div class="hl-num" style="background:#ff4444;">${i + 1}</div>
+        <div class="hl-info">
+          <div class="hl-title">${highlight.title || ''}</div>
+          <div class="hl-meta" style="color:#ff6b6b;">실패: ${err.message}</div>
+        </div>
+      `;
+    }
+
+    completed++;
+    btn.textContent = `생성 중... (${completed}/${total})`;
+    document.getElementById('batchProgressFill').style.width = `${(completed / total * 100).toFixed(0)}%`;
+    showStatus('batchStatus', 'info', `${completed}/${total} 완료 (성공: ${successCount})`);
+  }
+
+  document.getElementById('batchProgressFill').style.width = '100%';
+  showStatus('batchStatus', 'success', `${successCount}/${total}개 쇼츠 생성 완료!`);
+  btn.disabled = false;
+  btn.textContent = `전체 ${total}개 쇼츠 일괄 생성`;
+  document.getElementById('batchProgress').classList.remove('active');
+}
+
+function previewBatchResult(outputId) {
+  document.getElementById('step4').classList.remove('hidden');
+  const v = document.getElementById('resultVideo');
+  v.src = `/api/output/${outputId}`;
+  v.load();
+  document.getElementById('downloadLink').href = `/api/output/${outputId}`;
+  document.getElementById('downloadLink').download = `short_${outputId}.mp4`;
+  document.getElementById('step4').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── Reset ──
+function resetAll() {
+  videoId = null;
+  videoDuration = 0;
+  startTime = 0;
+  endTime = 60;
+  document.getElementById('urlInput').value = '';
+  document.getElementById('titleInput').value = '';
+  document.getElementById('subtitleInput').value = '';
+  ['step2','step3','step4'].forEach(id => document.getElementById(id).classList.add('hidden'));
+  ['downloadStatus','generateStatus'].forEach(id => {
+    document.getElementById(id).classList.remove('active');
+  });
+}
+
+// ── Utilities ──
+function formatTime(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
+
+function parseTime(str) {
+  const parts = str.trim().split(':');
+  if (parts.length === 1) return parseFloat(parts[0]);
+  if (parts.length === 2) return parseFloat(parts[0]) * 60 + parseFloat(parts[1]);
+  return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+}
+
+function showStatus(id, type, msg) {
+  const el = document.getElementById(id);
+  el.className = `status active ${type}`;
+  el.textContent = msg;
+}
+</script>
+
+</body>
+</html>

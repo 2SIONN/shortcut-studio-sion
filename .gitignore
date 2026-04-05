@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# 환경 변수 (API 키)
+.env
+
+# 런타임 생성물
+downloads/
+outputs/
+subtitles/*.ass
+server.log
